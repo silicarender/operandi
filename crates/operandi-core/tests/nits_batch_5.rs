@@ -137,7 +137,8 @@ fn n28_one_sided_pair_bridges_its_mirror_too() {
 }
 
 /// N29: Bevel works on a mesh that has a named polygon selection set; the
-/// set keeps its polygons (the beveled cap keeps its index).
+/// set keeps its polygons (the beveled cap keeps its index), and the four
+/// new sides join them (EXS-31, 2027-01-02).
 #[test]
 fn n29_bevel_keeps_named_selection_sets() {
     let mut e = editor(Mode::Polygon);
@@ -159,7 +160,7 @@ fn n29_bevel_keeps_named_selection_sets() {
     assert!(after.faces.len() > 8, "beveled: {}", after.faces.len());
     assert_eq!(
         after.attributes.polygon_sets["R-Ear"],
-        [0u32, 1].into_iter().collect()
+        [0u32, 1, 10, 11, 12, 13].into_iter().collect()
     );
 }
 
