@@ -142,7 +142,7 @@ pub(crate) fn carry(scene: &mut Scene, next: &mut u64, source: &Scene, ids: &New
 
 /// `coming` with every modifier that feeds one of its pieces through other
 /// modifiers.
-fn with_inputs(rig: &Rig, coming: BTreeSet<u64>) -> BTreeSet<u64> {
+pub(super) fn with_inputs(rig: &Rig, coming: BTreeSet<u64>) -> BTreeSet<u64> {
     let mut taken = BTreeSet::new();
     let mut next: Vec<&Piece> = coming.iter().filter_map(|&id| rig.piece(id)).collect();
     while let Some(p) = next.pop() {

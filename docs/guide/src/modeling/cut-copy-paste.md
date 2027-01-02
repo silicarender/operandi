@@ -25,7 +25,9 @@ Mesh** to cut from the Base Mesh.
 In **Item** mode, **Copy** takes the selected items, each with its child
 items, the materials it uses and its animation. **Paste** adds them in the
 same place in the world and selects them, in this scene or in another open
-scene: switch scenes, then paste. **Cut** doesn't work on items: copy them,
+scene: switch scenes, then paste. Links, constraints and modifiers between
+the copied items come along and work on the copies. One that also needs an
+item you didn't copy stays behind, so copy everything a rig uses. **Cut** doesn't work on items: copy them,
 then delete them. The **Paste Tool** places points, edges and polygons
 only.
 

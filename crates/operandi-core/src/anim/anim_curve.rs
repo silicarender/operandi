@@ -357,6 +357,15 @@ impl Curve {
     pub fn own_value(&self, t: Tick, shown: f64) -> f64 {
         self.mix.as_ref().map_or(shown, |m| m.own(shown, t))
     }
+    /// Moves the whole curve up by `by`.
+    pub(crate) fn shift_values(&mut self, by: f64) {
+        for key in self.keys.iter_mut() {
+            key.value += by;
+        }
+        if let Some(boundary) = &mut self.layout_boundary {
+            boundary.reset_value += by;
+        }
+    }
     /// Inserts `key` as is (replacing one at its time).
     pub fn put(&mut self, key: Key) {
         match self.keys.binary_search_by(|k| k.time.cmp(&key.time)) {
