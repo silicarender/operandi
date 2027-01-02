@@ -68,7 +68,7 @@ pub(crate) fn join(
 /// one, going through the polygons by number and through each polygon from
 /// its closing edge on (EXS-35, EXS-36). A point without one isn't listed.
 fn outside_edges(source: &Mesh, bevelled: &[bool]) -> BTreeMap<u32, (u32, u32)> {
-    let mut points = BTreeSet::new();
+    let mut points: BTreeSet<u32> = BTreeSet::new();
     let mut inside = BTreeSet::new();
     let edges_of = |f: usize| {
         let vs = &source.faces[f].vertices;
