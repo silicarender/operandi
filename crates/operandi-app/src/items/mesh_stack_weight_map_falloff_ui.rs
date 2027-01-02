@@ -28,11 +28,13 @@ fn map_names<'a>(meshes: impl Iterator<Item = &'a Mesh>, current: Option<&str>) 
 }
 
 /// The Weight Map and Strength rows (WMF-02); `meshes` are the meshes
-/// whose ops use it. Returns what the user changed.
+/// whose ops use it, `light` gives a channel's row its key light
+/// (UIC-112). Returns what the user changed.
 pub(crate) fn weight_map_rows<'a>(
     ui: &mut egui::Ui,
     settings: &WeightMapFalloff,
     meshes: impl Iterator<Item = &'a Mesh>,
+    light: &dyn Fn(&str),
 ) -> Option<WeightMapEdit> {
     use crate::form::{Unit, rows};
     let names = map_names(meshes, settings.map.as_deref());
@@ -49,6 +51,7 @@ pub(crate) fn weight_map_rows<'a>(
          a map the mesh hasn't got weighs nothing",
     );
     let mut percent = settings.strength * 100.;
+    light("strength");
     rows::number_d(
         ui,
         "Strength",

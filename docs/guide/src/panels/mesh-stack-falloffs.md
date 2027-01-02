@@ -32,7 +32,8 @@ A **Weight Map Falloff** shapes a step with the values you painted into a
    by position.
 2. On its tab, choose the map in **Weight Map**. The falloff's name follows
    it, for example **Weight Map Falloff (Weight)**.
-3. Set **Strength** to scale every value (100% uses them as painted).
+3. Set **Strength** to scale every value (100% uses them as painted). You can
+   animate it: it is the falloff's only channel of its own.
 
 A Weight Map Falloff has no handles in the 3D view.
 

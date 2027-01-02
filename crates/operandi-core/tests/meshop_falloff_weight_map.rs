@@ -228,3 +228,43 @@ fn script_commands_add_and_set_it() {
     run(&mut e, format!("meshop.falloffSet falloff:{f} map:none")).unwrap();
     assert_eq!(settings(&e, f).0, None);
 }
+
+/// #3362: a Weight Map Falloff's channels are its own Strength and none of
+/// the Linear falloff's it never reads.
+#[test]
+fn strength_is_the_only_falloff_channel() {
+    use operandi_core::channels::{self, Target};
+    let (mut e, id, _, f) = pushed();
+    set(&mut e, f, Some(Some("W")), None);
+    let names = channels::names(&e.scene, Target::Item(f));
+    for n in ["startX", "endZ", "shape", "symmetric"] {
+        assert!(!names.contains(&n), "{n} in {names:?}");
+    }
+    assert!(names.contains(&"strength"), "{names:?}");
+    let steps = e.history.undo.len();
+    let text = format!("item.channel name:strength value:0.5 item:{f}");
+    command_line::run_line(&mut e, &text).unwrap().unwrap();
+    assert_eq!(e.history.undo.len(), steps + 1);
+    assert_eq!(settings(&e, f), (Some("W".into()), 0.5), "the map stays");
+    close(&weights(&e, id), &want(0.5, false), "Strength 50 %");
+}
+
+/// #3362: keys on Strength play, and the weights follow.
+#[test]
+fn strength_animates() {
+    let (mut e, id, _, f) = pushed();
+    set(&mut e, f, Some(Some("W")), None);
+    let key = animation::ChannelKey::new(f, "strength");
+    assert!(animation::keyable(&e.scene, f, "strength"));
+    let at = |s: f64| time_tick::Tick::from_seconds(s);
+    let mut curve = anim_curve::Curve::default();
+    curve.set(at(0.), 0.);
+    curve.set(at(1.), 2.);
+    let channel = animation::AnimChannel { curve, rest: 1. };
+    e.scene.animation.channels.insert(key, channel);
+    for (second, strength) in [(0., 0.), (1., 2.)] {
+        animation::pose(&mut e.scene, at(second));
+        assert_eq!(settings(&e, f), (Some("W".into()), strength));
+        close(&weights(&e, id), &want(strength, false), "posed");
+    }
+}
