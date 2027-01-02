@@ -69,6 +69,7 @@ pub mod muscle_collide;
 pub mod muscle_commands;
 pub mod muscle_rig;
 pub mod node_rows;
+pub(crate) mod page_carry;
 pub mod pose_tool;
 pub mod rig;
 pub(crate) mod rig_carry;
