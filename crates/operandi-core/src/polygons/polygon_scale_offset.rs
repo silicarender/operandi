@@ -325,7 +325,10 @@ pub fn polyscale_offset_geometry(
         0.,
         distance,
         true,
-        &crate::BevelOptions::default(),
+        &crate::BevelOptions {
+            sets_stay: true,
+            ..Default::default()
+        },
         None,
     )
     .map_err(|e| format!("Scale Offset: {e}"))?;

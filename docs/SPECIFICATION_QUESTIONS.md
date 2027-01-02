@@ -1518,8 +1518,9 @@ selection mode with some components selected.
   removes leaves its edge sets; points renumbered by Cleanup, Collapse,
   Smooth Shift and Reduction carry their edge sets; new edges never join a
   set. Polygon Reduction refuses a mesh with a non-empty edge set.
-  *Answered for Extrude and Spike* 2027-01-02 (EXS-01 to EXS-25); what is
-  still open there is in [questions/extrude-selection-sets.md](questions/extrude-selection-sets.md).
+  *Answered for Extrude, Spike and Polygon Bevel* 2027-01-02 (EXS-01 to
+  EXS-35); what is still open there is in
+  [questions/extrude-selection-sets.md](questions/extrude-selection-sets.md).
 - SET-Q08 Item selection sets (SEL-081 lists items) and Convert to Group
   (SEL-083) are not built. Is the Select tab meant to cover items too?
 
