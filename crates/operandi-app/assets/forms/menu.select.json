@@ -146,6 +146,25 @@
       "command": "Select Between",
       "label": "Select Between",
       "shortcut": "Select Between"
+    },
+    {
+      "divider": ""
+    },
+    {
+      "command": "select.editSet",
+      "label": "Assign Selection Set..."
+    },
+    {
+      "command": "select.convertGroup",
+      "label": "Create Selection Set Group..."
+    },
+    {
+      "command": "select.useSet",
+      "label": "Use Selection Set..."
+    },
+    {
+      "command": "select.deleteSet",
+      "label": "Delete Selection Set..."
     }
   ]
 }
