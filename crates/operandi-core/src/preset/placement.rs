@@ -2,7 +2,9 @@
 //! PG-04, PG-06). PG-03 (no item transform kept) is PB-44, in
 //! `PresetSource::build`.
 use crate::Scene;
+use crate::animation::Animation;
 use glam::DVec3;
+use std::collections::BTreeSet;
 
 /// The world-space box of every mesh point in `scene`, if it has any.
 pub fn mesh_bounds(scene: &Scene) -> Option<(DVec3, DVec3)> {
@@ -36,10 +38,33 @@ pub fn rest_on(scene: &mut Scene, point: DVec3) -> bool {
     if offset == DVec3::ZERO {
         return false;
     }
+    let mut moved = BTreeSet::new();
     for item in scene.items.iter_mut().filter(|i| i.parent.is_none()) {
         item.transform.translation += offset;
+        moved.insert(item.id);
     }
+    shift_keys(&mut scene.animation, &moved, offset);
     true
+}
+
+/// Moves the position keys of `items` by `offset`, so an animated item
+/// plays from where it was put instead of jumping back. Keys an actor plays
+/// stay as they are: its actions and layers hold them.
+fn shift_keys(animation: &mut Animation, items: &BTreeSet<u64>, offset: DVec3) {
+    let actors = &animation.actors.list;
+    for (key, channel) in &mut animation.channels {
+        let axis = ["pos.X", "pos.Y", "pos.Z"]
+            .iter()
+            .position(|c| *c == key.channel);
+        let Some(axis) = axis.filter(|_| items.contains(&key.item)) else {
+            continue;
+        };
+        if actors.iter().any(|a| a.has(key)) {
+            continue;
+        }
+        channel.rest += offset[axis];
+        channel.curve.shift_values(offset[axis]);
+    }
 }
 
 #[cfg(test)]
@@ -73,5 +98,23 @@ mod tests {
         let (lo, _) = mesh_bounds(&s).unwrap();
         assert!((lo.y - 3.).abs() < 1e-9);
         assert!(!rest_on(&mut Scene::default(), DVec3::ONE));
+    }
+
+    /// An animated item plays from where it was put.
+    #[test]
+    fn resting_moves_the_position_keys_too() {
+        let mut s = cube_scene();
+        let item = s.items[0].id;
+        let mut curve = crate::anim_curve::Curve::default();
+        curve.set(crate::time_tick::Tick::from_seconds(0.), 1.);
+        curve.set(crate::time_tick::Tick::from_seconds(1.), 2.);
+        let channel = crate::animation::AnimChannel { curve, rest: 1. };
+        let key = crate::animation::ChannelKey::new(item, "pos.Y");
+        s.animation.channels.insert(key.clone(), channel);
+        let before = s.items[0].transform.translation.y;
+        rest_on(&mut s, DVec3::new(0., 3., 0.));
+        let by = s.items[0].transform.translation.y - before;
+        let keys = &s.animation.channels[&key].curve.keys;
+        assert_eq!((keys[0].value, keys[1].value), (1. + by, 2. + by));
     }
 }

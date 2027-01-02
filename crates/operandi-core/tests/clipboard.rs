@@ -299,3 +299,189 @@ fn commands_share_the_clipboards_instead_of_copying_them() {
     assert!(Arc::ptr_eq(&before.2, &after.2), "UV clipboard");
     assert!(Arc::ptr_eq(&before.3, &after.3), "prepared remesh");
 }
+
+/// One command line, which has to work.
+fn line(e: &mut Editor, text: &str) {
+    if let Err(err) = command_line::run_line(e, text).expect("a headless command line") {
+        panic!("{text}: {err}");
+    }
+}
+
+/// A channel's value as shown, links and expressions included.
+fn shown(e: &Editor, item: u64, channel: &str) -> f64 {
+    let scene = e.evaluated(evaluate::Purpose::Final);
+    animation::read(&scene, &animation::ChannelKey::new(item, channel)).unwrap()
+}
+
+/// #3347's scene: A drives B by a link and C by an expression. Returns the
+/// editor in Item mode and the three items.
+fn rigged() -> (Editor, [u64; 3]) {
+    let mut e = Editor::default();
+    let ids = ["A", "B", "C"].map(|name| {
+        e.scene.new_mesh_named(Some(name.into())).unwrap();
+        e.scene.items.last().unwrap().id
+    });
+    let [a, b, c] = ids;
+    line(
+        &mut e,
+        &format!("operandi.rig.linkAdd driven:{b}:pos.Y driver:{a}:pos.X"),
+    );
+    line(
+        &mut e,
+        &format!(
+            "operandi.rig.modifierAdd kind:expression output:{c}:pos.Z inputs:v={a}:pos.X expr:{{v * 3}}"
+        ),
+    );
+    e.dispatch(Command::Mode(Mode::Item)).unwrap();
+    (e, ids)
+}
+
+fn select(e: &mut Editor, items: &[u64]) {
+    e.scene.select_item(items.first().copied());
+    e.scene.selection.also = items[1..].to_vec().into();
+}
+
+/// Copies and pastes; the new items, in order.
+fn copy_paste(e: &mut Editor) -> Vec<u64> {
+    let before: Vec<u64> = e.scene.items.iter().map(|i| i.id).collect();
+    e.copy_selection().unwrap();
+    e.dispatch(Command::PasteSelection).unwrap();
+    let new = e.scene.items.iter().map(|i| i.id);
+    new.filter(|id| !before.contains(id)).collect()
+}
+
+fn move_x(e: &mut Editor, item: u64, x: f64) {
+    e.scene.item_mut(item).unwrap().transform.translation.x = x;
+}
+
+/// #3347: the links and expressions between copied items come along, and
+/// join the copies to each other, not to the originals.
+#[test]
+fn pasted_items_keep_the_rig_between_them() {
+    let (mut e, [a, b, c]) = rigged();
+    select(&mut e, &[a, b, c]);
+    let pieces = e.scene.animation.rig.pieces.len();
+    let new = copy_paste(&mut e);
+    assert_eq!(new.len(), 3);
+    assert_eq!(e.scene.animation.rig.pieces.len(), pieces * 2);
+    move_x(&mut e, new[0], 2.);
+    assert_eq!(shown(&e, new[1], "pos.Y"), 2.);
+    assert_eq!(shown(&e, new[2], "pos.Z"), 6.);
+    assert_eq!(shown(&e, b, "pos.Y"), 0., "the originals stay their own");
+    assert_eq!(shown(&e, c, "pos.Z"), 0.);
+    // One undo step takes the items and their rig away.
+    e.dispatch(Command::Undo).unwrap();
+    assert_eq!(e.scene.animation.rig.pieces.len(), pieces);
+    e.dispatch(Command::Redo).unwrap();
+    assert_eq!(e.scene.animation.rig.pieces.len(), pieces * 2);
+}
+
+/// The same rig pasted into another scene, whose items have other ids.
+#[test]
+fn a_rig_pastes_into_another_scene() {
+    let (mut e, ids) = rigged();
+    select(&mut e, &ids);
+    e.copy_selection().unwrap();
+    let mut other = Editor::default();
+    e.swap_document_state(&mut other);
+    for _ in 0..5 {
+        e.scene.new_mesh().unwrap();
+    }
+    let there = e.scene.items.len();
+    e.dispatch(Command::PasteSelection).unwrap();
+    let new: Vec<u64> = e.scene.items.iter().skip(there).map(|i| i.id).collect();
+    move_x(&mut e, new[0], 2.);
+    assert_eq!(shown(&e, new[1], "pos.Y"), 2.);
+    assert_eq!(shown(&e, new[2], "pos.Z"), 6.);
+}
+
+/// A driven item copied without its driver comes without the link, and an
+/// expression feeding two items comes whole with either.
+#[test]
+fn a_link_to_an_item_left_behind_stays_behind() {
+    let (mut e, [a, b, _]) = rigged();
+    select(&mut e, &[b]);
+    let pieces = e.scene.animation.rig.pieces.len();
+    let new = copy_paste(&mut e);
+    assert_eq!(e.scene.animation.rig.pieces.len(), pieces);
+    move_x(&mut e, a, 2.);
+    assert_eq!(shown(&e, new[0], "pos.Y"), 0.);
+    // The driver alone brings nothing either.
+    select(&mut e, &[a]);
+    copy_paste(&mut e);
+    assert_eq!(e.scene.animation.rig.pieces.len(), pieces);
+}
+
+fn key_x(e: &mut Editor, item: u64) -> animation::ChannelKey {
+    let key = animation::ChannelKey::new(item, "pos.X");
+    let mut curve = anim_curve::Curve::default();
+    for (second, value) in [(0., 0.), (1., 4.)] {
+        curve.put(anim_curve::Key::new(
+            time_tick::Tick::from_seconds(second),
+            value,
+        ));
+    }
+    let channel = animation::AnimChannel { curve, rest: 0. };
+    e.scene.animation.channels.insert(key.clone(), channel);
+    key
+}
+
+/// Keys come along. An item taken out from under a parent that moves it
+/// keeps its place instead: its keys were places under that parent.
+#[test]
+fn keys_come_along_unless_the_parent_they_need_stays() {
+    let (mut e, [a, b, _]) = rigged();
+    let key = key_x(&mut e, a);
+    select(&mut e, &[a]);
+    let new = copy_paste(&mut e);
+    let copy = animation::ChannelKey::new(new[0], "pos.X");
+    assert_eq!(
+        e.scene.animation.channels[&copy].curve,
+        e.scene.animation.channels[&key].curve
+    );
+    e.scene.item_mut(b).unwrap().transform.translation.z = 5.;
+    e.scene.item_mut(a).unwrap().parent = Some(b);
+    select(&mut e, &[a]);
+    let new = copy_paste(&mut e);
+    let copy = animation::ChannelKey::new(new[0], "pos.X");
+    assert!(!e.scene.animation.channels.contains_key(&copy));
+    let at = e.scene.world_matrix(new[0]).unwrap().w_axis;
+    assert_eq!(at.z, 5., "the same place in the world");
+}
+
+/// An Assembly preset file holds the rig and the keys, and says what it
+/// left out.
+#[test]
+fn an_assembly_preset_holds_the_rig() {
+    let (mut e, [a, b, c]) = rigged();
+    key_x(&mut e, a);
+    select(&mut e, &[a, b]);
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("rig.oppreset");
+    let notes = e
+        .save_preset(&file, preset::PresetSource::Assembly)
+        .unwrap();
+    assert!(notes.is_empty(), "{notes:?}");
+    let preset = persistence::load_preset(&file).unwrap();
+    let mut other = Editor::default();
+    other.scene.new_mesh().unwrap();
+    other
+        .dispatch(Command::LoadPreset {
+            preset: Box::new(preset),
+            group: None,
+        })
+        .unwrap();
+    let new: Vec<u64> = other.scene.items.iter().skip(1).map(|i| i.id).collect();
+    assert_eq!(other.scene.animation.rig.pieces.len(), 1);
+    assert_eq!(other.scene.animation.channels.len(), 1);
+    move_x(&mut other, new[0], 2.);
+    assert_eq!(shown(&other, new[1], "pos.Y"), 2.);
+    select(&mut e, &[c]);
+    let notes = e
+        .save_preset(&file, preset::PresetSource::Assembly)
+        .unwrap();
+    assert_eq!(
+        notes,
+        ["1 link or constraint to an item outside the preset was left out"]
+    );
+}

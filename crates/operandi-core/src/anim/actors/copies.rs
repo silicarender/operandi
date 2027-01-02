@@ -2,11 +2,27 @@
 //! actors (AA-13), and an imported scene brings its own.
 use super::driven::copy_drivers;
 use super::onion::copy_markers;
-use super::{Action, Actor, Pose, change};
+use super::{Action, Actor, Actors, Pose, change};
 use crate::animation::{self, ChannelKey};
 use crate::{Result, Scene};
 use std::collections::BTreeMap;
 use std::convert::Infallible;
+
+impl Actors {
+    /// Takes the channels `gone` names out of every actor, action and pose.
+    pub(crate) fn leave_out(&mut self, gone: impl Fn(&ChannelKey) -> bool) {
+        for actor in &mut self.list {
+            actor.channels.retain(|k| !gone(k));
+            for action in &mut actor.actions {
+                action.forget(&gone);
+            }
+            for pose in &mut actor.poses {
+                pose.values.retain(|k, _| !gone(k));
+            }
+        }
+        self.parked.retain(|k, _| !gone(k));
+    }
+}
 
 impl Scene {
     /// AA-13: item `to`, a copy of `from`, joins the same actors, with its

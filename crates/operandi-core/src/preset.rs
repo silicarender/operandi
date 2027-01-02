@@ -38,6 +38,7 @@ mod animation;
 pub mod ball;
 pub mod basics;
 pub mod channel_presets;
+mod cut_animation;
 mod import_scene;
 pub mod library;
 pub mod lxp;
@@ -356,6 +357,11 @@ impl PresetSource {
             }
         }
         let mut cut = out.into_scene(scene)?;
+        if matches!(self, PresetSource::Items | PresetSource::Assembly) {
+            let left = cut_animation::add(&mut cut, scene, self);
+            notes.extend(left_behind(left));
+            cut.validate()?;
+        }
         if self == PresetSource::RenderSettings {
             // Samples, denoising and adaptive sampling (scene.render).
             cut.render = scene.render.clone();
@@ -370,6 +376,16 @@ impl PresetSource {
         };
         Ok(Built { preset, notes })
     }
+}
+
+/// The note for rig pieces that stay behind (CLP-Q1468).
+fn left_behind(count: usize) -> Option<String> {
+    let what = match count {
+        0 => return None,
+        1 => "1 link or constraint to an item outside the preset was".to_owned(),
+        n => format!("{n} links or constraints to items outside the preset were"),
+    };
+    Some(format!("{what} left out"))
 }
 
 fn is_mesh(item: &Item) -> bool {
