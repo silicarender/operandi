@@ -347,3 +347,36 @@ fn unmeasured_maps_still_refuse() {
     typed(&mut m, "Color", "rgb3", 3, &[(5, vec![1.; 3])]);
     assert!(spike_geometry(&m, &[4], 1.).is_err());
 }
+
+/// What an imported mesh often carries besides UVs: subdivision weights on
+/// edges and points, a vertex normal map, a weight map with a corner value.
+#[test]
+fn common_imported_maps_dont_refuse() {
+    let mut m = grid();
+    let a = &mut m.attributes;
+    a.creases.push(MeshCrease {
+        a: 5,
+        b: 6,
+        weight: 0.5,
+    });
+    a.vertex_weights.insert(5, 0.5);
+    let up = vec![vec![Some(DVec3::Z); 4]; 9];
+    a.corner_normals
+        .insert("Normals".into(), normal_rows_from_options(up));
+    a.normal_map_order = vec!["Normals".into()];
+    let weights = (0..16).map(|v| (v, 0.5)).collect();
+    a.point_weights.insert("Weight".into(), weights);
+    let mut corners = vec![vec![None; 4]; 9];
+    corners[3][1] = Some(1.);
+    a.corner_weights.insert("Weight".into(), corners.clone());
+    m.validate().unwrap();
+    extrude(&m, &[4]);
+    spike(&m);
+    let options = BevelOptions::default();
+    let out = bevel_geometry(&m, &[4], 0.5, 0.1, true, &options, None).unwrap();
+    out.mesh.validate().unwrap();
+    // Also with the corner value on the extruded polygon.
+    corners.swap(3, 4);
+    m.attributes.corner_weights.insert("Weight".into(), corners);
+    extrude(&m, &[4]);
+}
