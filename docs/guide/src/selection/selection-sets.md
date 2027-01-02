@@ -8,8 +8,9 @@ A selection set saves a selection under a name, so you can get it back later. Ea
 ## How to use
 
 1. Select the points, edges or polygons.
-2. Click **Assign Selection Set...** on the **Select** tab, type a **Name**
-   and click **OK**. A set that already has that name gains the selection.
+2. Click **Assign Selection Set...** on the **Select** tab or in the
+   **Select** menu, type a **Name** and click **OK**. A set that already has
+   that name gains the selection.
 3. Later, click **Use Selection Set...**, pick the **Set**, and choose a
    **Mode**: **Replace** the selection, **Select** (add the set) or
    **Deselect** (remove it).

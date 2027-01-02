@@ -57,6 +57,10 @@ The entries of the **Select** menu, in order. A **▸** opens a submenu. Keys in
 - **Select More** (**Up Arrow**) · `Select More`
 - **Select Less** (**Down Arrow**) · `Select Less`
 - **Select Between** (**Shift+G**) · `Select Between`
+- **Assign Selection Set...** · `select.editSet`
+- **Create Selection Set Group...** · `select.convertGroup`
+- **Use Selection Set...** · `select.useSet`
+- **Delete Selection Set...** · `select.deleteSet`
 
 ## Related
 
