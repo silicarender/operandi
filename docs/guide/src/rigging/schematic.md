@@ -73,6 +73,8 @@ A big rig is easier to read in pieces, so the Schematic shows one **workspace** 
 - **+ > New Page…** adds an empty page and asks for its name.
 - Right-click empty space for **Rename Workspace…**, **Clear Workspace** (takes every node off the page) and **Delete Workspace**. None of these change the scene: the items and pieces stay.
 
+**File > Import…** brings the other scene's pages too, with their notes, groups and wire elbows. A page whose name is taken gets a number: **Main (2)**.
+
 A scene with a rig but no workspace yet shows everything on one page called **Workspace**, laid out for you. It is saved as a real workspace the first time you move a node or change the page. When workspaces exist, rig pieces that are on none of them show on a page called **Unplaced**.
 
 ## Put nodes on a page

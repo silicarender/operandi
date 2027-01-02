@@ -1564,6 +1564,8 @@ mod schematic_flow;
 mod schematic_layout;
 #[path = "schematic_notes.rs"]
 mod schematic_notes;
+#[path = "schematic_page_import.rs"]
+mod schematic_page_import;
 #[path = "schematic_pages.rs"]
 mod schematic_pages;
 #[path = "schematic_pins.rs"]
