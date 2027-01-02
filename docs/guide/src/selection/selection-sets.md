@@ -29,6 +29,11 @@ Sets stay with the mesh while you model, and some tools add what they make:
 - **[Spike](../polygon/spike.md)**: the new triangles join the polygon sets of
   the polygon they replace. The tip joins a point set only when every corner
   of the polygon is in it. New edges join no set.
+- **Polygon Bevel**: a raised point joins the point sets of the point below
+  it. The raised polygon and its sides stay in the polygon sets of the
+  polygon they came from. A raised edge joins the sets of the edge below it.
+  With **Group Polygons** on, an edge that goes up from a corner can join the
+  sets of an edge that meets the bevel at that corner.
 
 ## Related
 

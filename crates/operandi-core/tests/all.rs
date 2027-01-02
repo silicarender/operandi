@@ -184,6 +184,8 @@ mod bevel_activation_clean_spec;
 mod bevel_amendment;
 #[path = "bevel_drag_clean_spec.rs"]
 mod bevel_drag_clean_spec;
+#[path = "bevel_selection_sets.rs"]
+mod bevel_selection_sets;
 #[path = "bevel_thicken.rs"]
 mod bevel_thicken;
 #[path = "bevel_zero_weight_corners.rs"]

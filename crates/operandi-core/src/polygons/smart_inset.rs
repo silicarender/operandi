@@ -185,6 +185,7 @@ pub fn smart_inset_geometry(
 fn group_inset(source: &Mesh, selected: &[u32], offset: f64) -> Result<SmartInsetResult> {
     let options = crate::BevelOptions {
         stop_at_fold: true,
+        sets_stay: true,
         ..Default::default()
     };
     let crate::BevelResult {

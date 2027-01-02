@@ -8,6 +8,7 @@ pub(crate) mod bevel_back;
 pub(crate) mod bevel_editor;
 pub(crate) mod bevel_hinge;
 pub(crate) mod bevel_profile;
+pub(crate) mod bevel_sets;
 pub(crate) mod bevel_weld;
 pub mod cdt_triangulate;
 pub(crate) mod convex_partition;

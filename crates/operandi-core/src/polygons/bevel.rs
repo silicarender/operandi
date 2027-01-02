@@ -89,6 +89,10 @@ pub struct BevelOptions {
     /// past the centre is kept as asked there, PB-C-01/04).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub stop_at_fold: bool,
+    /// For the tools that are built on Bevel: new geometry joins no
+    /// selection set (`bevel_sets.rs` was measured for Polygon Bevel only).
+    #[serde(skip)]
+    pub sets_stay: bool,
     /// Twist Bevel's Even Interior (off by default): points inside a grouped cap, and
     /// boundary points along straight runs, move with the inset so the cap
     /// shrinks as a whole instead of only its outline moving.
@@ -125,6 +129,7 @@ impl Default for BevelOptions {
             reverse_inset: false,
             keep_aspect: true,
             stop_at_fold: false,
+            sets_stay: false,
             even_interior: false,
             keep_cap_uvs: false,
         }
@@ -398,7 +403,7 @@ fn bevel_polygons(
     // GitHub #85: grouped, a whole closed surface is one region with no
     // border; its points only shift (the box grows in every direction).
     let regions = source.polygon_regions_allowing_closed(selected, grouped)?;
-    check_regions(source, &regions, divisions, p.auto_weld, placer.is_some())?;
+    check_regions(source, &regions, divisions, p, placer.is_some())?;
     if regions.iter().any(|r| !r.hinges.points.is_empty()) {
         let plain = divisions == 1 && profile.is_none() && placer.is_none();
         crate::polygons::bevel_hinge::check_options(plain, p)?;
@@ -498,6 +503,12 @@ fn bevel_polygons(
     check_bands(ask, zero, &mut out, &mut validation_error);
     renumber_uv_records(source, &mut out, &uv_donors)?;
     carry_creases(source, &mut out, &origins, p.auto_weld, weld_edge_donors)?;
+    if placer.is_none() && !p.sets_stay {
+        // Square Corner splits old edges into pieces with one source point
+        // too; those aren't upright edges.
+        let uprights = (grouped && !p.square).then_some(is_selected.as_slice());
+        crate::polygons::bevel_sets::join(source, &origins, &owners, uprights, &mut out);
+    }
     if !collapsed_caps.is_empty() {
         out.remove_faces(&collapsed_caps)?;
         let removed_before = |f: u32| collapsed_caps.range(..f as usize).count() as u32;
@@ -658,10 +669,10 @@ fn check_regions(
     source: &Mesh,
     regions: &[Region],
     divisions: u32,
-    auto_weld: bool,
+    p: &BevelOptions,
     placed: bool,
 ) -> Result<()> {
-    if auto_weld
+    if p.auto_weld
         && regions
             .iter()
             .flat_map(|r| r.faces.iter())
@@ -676,14 +687,14 @@ fn check_regions(
     // correspondence below. Never turn sparse absence into a dense zero map.
     // Named selection sets ride along (N29, Jason 2026-11-17): Bevel keeps
     // every source point and polygon at its index (new ones are added), so
-    // set members still name the same elements; the new side polygons and
-    // points join no set. Morphs ride along: each new point copies its
-    // source point's values unchanged (MRF-40, CASE-21). Typed maps still
-    // refuse for Bevel; for Twist Bevel (a placer) they ride along
-    // (TwistBevel notes, 2026-11-25), each new corner taking its donor's.
-    if !placed && !source.attributes.typed_maps.is_empty() {
-        // Spec: BV-Q04
-        return Err("Bevel can't keep some of this mesh's map data; nothing changed".into());
+    // set members still name the same elements; what the new ones join is
+    // in `bevel_sets.rs`. Morphs ride along: each new point copies its
+    // source point's values unchanged (MRF-40, CASE-21), and so do the typed
+    // maps that were measured (EXS-30). For Twist Bevel (a placer) all of
+    // them ride along (TwistBevel notes, 2026-11-25), each new corner taking
+    // its donor's.
+    if !placed {
+        source.attributes.require_measured_typed_maps()?;
     }
     check_bevel_budget(source, regions, divisions)
 }
