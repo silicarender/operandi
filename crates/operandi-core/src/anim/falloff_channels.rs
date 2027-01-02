@@ -26,7 +26,6 @@
 //! the item's kind.
 use crate::channels::{Channel, ChannelType, ChannelValue, Result, Target};
 use crate::falloff::{Falloff, FalloffShape, FalloffSymmetric};
-use crate::meshop_tool_chain::FalloffItem;
 use crate::{Command, Scene, ShapeWeights};
 
 /// The Shape choices, as the falloff's Shape row lists them, plus Custom.
@@ -272,16 +271,12 @@ const SPECS: &[Spec] = &[
     },
 ];
 
-fn falloff(scene: &Scene, target: Target) -> Option<&FalloffItem> {
+/// Falloff item `target`'s layers, when it's a falloff that uses them.
+fn layers(scene: &Scene, target: Target) -> Option<&ShapeWeights> {
     let Target::Item(id) = target else {
         return None;
     };
-    scene.item(id)?.falloff.as_deref()
-}
-
-/// Falloff item `target`'s layers, when it's a falloff that uses them.
-fn layers(scene: &Scene, target: Target) -> Option<&ShapeWeights> {
-    let f = falloff(scene, target)?;
+    let f = scene.item(id)?.falloff.as_deref()?;
     (!f.is_group() && f.kit.is_none() && f.weight_map.is_none()).then_some(&f.layers)
 }
 
@@ -300,8 +295,11 @@ const STRENGTH: Channel = Channel {
 };
 
 fn strength(scene: &Scene, target: Target) -> Option<f64> {
-    let map = falloff(scene, target)?.weight_map.as_ref()?;
-    Some(map.strength)
+    let Target::Item(id) = target else {
+        return None;
+    };
+    let f = scene.item(id)?.falloff.as_deref()?;
+    Some(f.weight_map.as_ref()?.strength)
 }
 
 fn applies(n: usize, scene: &Scene, target: Target) -> bool {
