@@ -53,6 +53,11 @@ Boundary
 Select More	ArrowUp
 Select Less	ArrowDown
 Select Between	Shift+G
+---
+Assign Selection Set... (greyed: Select a mesh before Assign Selection Set)
+Create Selection Set Group... (greyed: Select a mesh before Create Selection Set Group)
+Use Selection Set... (greyed: Select a mesh before Use Selection Set)
+Delete Selection Set... (greyed: Select a mesh before Delete Selection Set)
 ## mesh: Select
 Vertices
 Edges
@@ -108,6 +113,11 @@ Boundary
 Select More	ArrowUp
 Select Less	ArrowDown
 Select Between	Shift+G
+---
+Assign Selection Set... (greyed: Select polygons before Assign Selection Set)
+Create Selection Set Group... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
+Use Selection Set... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
+Delete Selection Set... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
 ## scenes: Select
 Vertices
 Edges
@@ -163,6 +173,11 @@ Boundary
 Select More	ArrowUp
 Select Less	ArrowDown
 Select Between	Shift+G
+---
+Assign Selection Set... (greyed: Select polygons before Assign Selection Set)
+Create Selection Set Group... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
+Use Selection Set... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
+Delete Selection Set... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
 ## tool: Select
 Vertices
 Edges
@@ -218,6 +233,11 @@ Boundary
 Select More	ArrowUp
 Select Less	ArrowDown
 Select Between	Shift+G
+---
+Assign Selection Set... (greyed: Drop or Cancel the active tool first)
+Create Selection Set Group... (greyed: Drop or Cancel the active tool first)
+Use Selection Set... (greyed: Drop or Cancel the active tool first)
+Delete Selection Set... (greyed: Drop or Cancel the active tool first)
 ## item: Select
 Vertices
 Edges
@@ -273,6 +293,11 @@ Boundary
 Select More	ArrowUp
 Select Less	ArrowDown
 Select Between	Shift+G
+---
+Assign Selection Set... (greyed: Assign Selection Set works in Vertex, Edge or Polygon selection mode)
+Create Selection Set Group... (greyed: Create Selection Set Group works in Vertex, Edge or Polygon selection mode)
+Use Selection Set... (greyed: Use Selection Set works in Vertex, Edge or Polygon selection mode)
+Delete Selection Set... (greyed: Delete Selection Set works in Vertex, Edge or Polygon selection mode)
 ## session: Select
 Vertices
 Edges
@@ -328,6 +353,11 @@ Boundary (greyed: Drop or Cancel the active tool first)
 Select More	ArrowUp (greyed: Drop or Cancel the active tool first)
 Select Less	ArrowDown (greyed: Drop or Cancel the active tool first)
 Select Between	Shift+G (greyed: Drop or Cancel the active tool first)
+---
+Assign Selection Set... (greyed: Drop or Cancel the active tool first)
+Create Selection Set Group... (greyed: Drop or Cancel the active tool first)
+Use Selection Set... (greyed: Drop or Cancel the active tool first)
+Delete Selection Set... (greyed: Drop or Cancel the active tool first)
 ## modal: Select
 Vertices (greyed: Finish the open dialog, menu or drag first)
 Edges (greyed: Finish the open dialog, menu or drag first)
@@ -383,6 +413,11 @@ Boundary (greyed: Finish the open dialog, menu or drag first)
 Select More	ArrowUp (greyed: Finish the open dialog, menu or drag first)
 Select Less	ArrowDown (greyed: Finish the open dialog, menu or drag first)
 Select Between	Shift+G (greyed: Finish the open dialog, menu or drag first)
+---
+Assign Selection Set... (greyed: Finish the open dialog, menu or drag first)
+Create Selection Set Group... (greyed: Finish the open dialog, menu or drag first)
+Use Selection Set... (greyed: Finish the open dialog, menu or drag first)
+Delete Selection Set... (greyed: Finish the open dialog, menu or drag first)
 ## bound: Select
 Vertices
 Edges
@@ -439,7 +474,7 @@ Select More	ArrowUp
 Select Less	ArrowDown
 Select Between	Shift+G
 ---
-Assign Selection Set...
-Create Selection Set Group...
-Use Selection Set...
-Delete Selection Set...
+Assign Selection Set... (greyed: Select polygons before Assign Selection Set)
+Create Selection Set Group... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
+Use Selection Set... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
+Delete Selection Set... (greyed: This mesh has no polygon selection sets; use Assign Selection Set first)
