@@ -750,6 +750,14 @@ impl Operandi {
             if op.is_some() {
                 rows::value(ui, "Falloff", &item.name);
             }
+            // Each value row's key light (UIC-112): the falloff item's
+            // own channels, whichever item is selected.
+            let light = |channel: &str| {
+                let keys = [operandi_core::animation::ChannelKey::new(falloff, channel)];
+                if let Some(light) = self.row_light(&keys) {
+                    light.apply(false);
+                }
+            };
             // MSS-80: a group has rows, not values.
             let weight_map = item.falloff.as_ref().and_then(|f| f.weight_map.as_ref());
             if item.falloff.as_ref().is_some_and(|f| f.is_group()) {
@@ -762,17 +770,9 @@ impl Operandi {
                     .filter_map(|r| scene.item(r.item))
                     .map(|i| &*i.mesh);
                 map_edit = crate::items::mesh_stack_weight_map_falloff_ui::weight_map_rows(
-                    ui, settings, meshes,
+                    ui, settings, meshes, &light,
                 );
             } else {
-                // Each value row's key light (UIC-112): the falloff item's
-                // own channels, whichever item is selected.
-                let light = |channel: &str| {
-                    let keys = [operandi_core::animation::ChannelKey::new(falloff, channel)];
-                    if let Some(light) = self.row_light(&keys) {
-                        light.apply(false);
-                    }
-                };
                 let owner = format!("item {falloff}");
                 next = falloff_layer_rows(ui, &layers, &fit, &light, (&mut links, &owner));
                 if let Some(operandi_core::FalloffShape::Curve(curve)) = layers.first.shape() {

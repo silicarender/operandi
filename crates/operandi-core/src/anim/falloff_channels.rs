@@ -16,7 +16,9 @@
 //! Start. A key on a channel the item no longer has (the type changed)
 //! is skipped while posing, as for any channel whose item can't take it.
 //! Falloff groups (MSS-80) have rows, not values, and no channels. A kit's
-//! falloff (meshop_kit_falloff.rs) has none yet.
+//! falloff (meshop_kit_falloff.rs) has none yet. A Weight Map Falloff
+//! (meshop_weight_map_falloff.rs) reads no layer: it has its own Strength
+//! and none of these (#3362).
 //!
 //! Channel names are Operandi's own and provisional (as every table's in
 //! channels.rs). A kit's `[[falloff]]` would add its declared fields as
@@ -269,13 +271,35 @@ const SPECS: &[Spec] = &[
     },
 ];
 
-/// Falloff item `target`'s layers, when it's a falloff (not a group).
+/// Falloff item `target`'s layers, when it's a falloff that uses them.
 fn layers(scene: &Scene, target: Target) -> Option<&ShapeWeights> {
     let Target::Item(id) = target else {
         return None;
     };
     let f = scene.item(id)?.falloff.as_deref()?;
-    (!f.is_group() && f.kit.is_none()).then_some(&f.layers)
+    (!f.is_group() && f.kit.is_none() && f.weight_map.is_none()).then_some(&f.layers)
+}
+
+/// A Weight Map Falloff's Strength, 1 = 100 %.
+const STRENGTH: Channel = Channel {
+    name: "strength",
+    ty: ChannelType::Percent,
+    applies: |s, t| strength(s, t).is_some(),
+    get: |s, t| strength(s, t).map(ChannelValue::Float),
+    set: |s, t, v| {
+        let (Target::Item(falloff), Some(_)) = (t, strength(s, t)) else {
+            return Err("Only a Weight Map Falloff has a Strength".into());
+        };
+        Ok(Command::weight_map_strength(falloff, float(v)?))
+    },
+};
+
+fn strength(scene: &Scene, target: Target) -> Option<f64> {
+    let Target::Item(id) = target else {
+        return None;
+    };
+    let f = scene.item(id)?.falloff.as_deref()?;
+    Some(f.weight_map.as_ref()?.strength)
 }
 
 fn applies(n: usize, scene: &Scene, target: Target) -> bool {
@@ -335,6 +359,7 @@ pub static ITEM: &[Channel] = &[
     channel!(16),
     channel!(17),
     channel!(18),
+    STRENGTH,
 ];
 
 #[cfg(test)]
@@ -343,7 +368,7 @@ mod tests {
 
     #[test]
     fn the_table_matches_the_specs() {
-        assert_eq!(ITEM.len(), SPECS.len());
+        assert_eq!(ITEM.len(), SPECS.len() + 1, "and Strength");
         for (c, s) in ITEM.iter().zip(SPECS) {
             assert_eq!(c.name, s.name);
         }

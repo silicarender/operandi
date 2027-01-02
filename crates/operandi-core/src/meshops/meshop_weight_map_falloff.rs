@@ -222,6 +222,21 @@ impl Scene {
             .iter()
             .any(|i| i.falloff.as_ref().is_some_and(|f| f.weight_map.is_some()))
     }
+
+    /// Writes an animated Strength into Weight Map Falloff `falloff`
+    /// (falloff_channels.rs), with no undo step.
+    pub(crate) fn pose_weight_map_strength(&mut self, falloff: u64, strength: f64) -> Result<()> {
+        let item = self.item_mut(falloff).ok_or("That item doesn't exist")?;
+        let map = item.falloff.as_mut().and_then(|f| f.weight_map.as_mut());
+        let map = map.ok_or("That item isn't a Weight Map Falloff")?;
+        let next = WeightMapFalloff {
+            strength,
+            ..map.clone()
+        };
+        next.validate()?;
+        *map = next;
+        Ok(())
+    }
 }
 
 impl Editor {

@@ -1369,17 +1369,40 @@ impl Command {
         }))
     }
 
+    /// A Weight Map Falloff's Strength, its map kept.
+    pub(crate) fn weight_map_strength(falloff: u64, strength: f64) -> Self {
+        Self::MeshOpFalloff(Box::new(
+            crate::meshop_tool_chain::FalloffEdit::SetWeightMap {
+                falloff,
+                map: None,
+                strength: Some(strength),
+            },
+        ))
+    }
+
     pub(crate) fn sets_falloff_values(&self) -> bool {
-        matches!(self, Self::MeshOpFalloff(edit)
-            if matches!(**edit, crate::meshop_tool_chain::FalloffEdit::Set { .. }))
+        use crate::meshop_tool_chain::FalloffEdit;
+        matches!(self, Self::MeshOpFalloff(edit) if matches!(
+            **edit,
+            FalloffEdit::Set { .. } | FalloffEdit::SetWeightMap { map: None, .. }
+        ))
     }
 
     /// Apply a sampled value to the evaluated scene without making an undo step.
     pub(crate) fn pose_falloff_values(self, scene: &mut crate::Scene) -> crate::Result<()> {
-        if let Self::MeshOpFalloff(edit) = self
-            && let crate::meshop_tool_chain::FalloffEdit::Set { falloff, layers } = *edit
-        {
-            return scene.replace_falloff_layers(falloff, layers).map(|_| ());
+        use crate::meshop_tool_chain::FalloffEdit;
+        if let Self::MeshOpFalloff(edit) = self {
+            match *edit {
+                FalloffEdit::Set { falloff, layers } => {
+                    return scene.replace_falloff_layers(falloff, layers).map(|_| ());
+                }
+                FalloffEdit::SetWeightMap {
+                    falloff,
+                    map: None,
+                    strength: Some(strength),
+                } => return scene.pose_weight_map_strength(falloff, strength),
+                _ => {}
+            }
         }
         Err("Posing only sets a falloff's values".into())
     }
