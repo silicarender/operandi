@@ -8,10 +8,10 @@
 
 - Raised points copy their base point's sets and map values, sides take the
   sets of the polygon they came from, raised edges those of the edge below
-  (EXS-30 to EXS-34). Before, new geometry joined no set, and a typed map
+  (EXS-30 to EXS-34), upright edges those of the first old edge outside the
+  bevel at their point (EXS-35, EXS-36). Before, new geometry joined no set, and a typed map
   made Bevel refuse.
 - The rules are in `bevel_sets.rs`. Smart Inset and Scale Offset, built on
   Bevel, stay as they were (`sets_stay`).
-- Left out: which set an upright edge takes with Group on (EXS-Q2,
-  [questions](../questions/extrude-selection-sets.md)).
+- What is still open: [questions](../questions/extrude-selection-sets.md).
 - Tests: `bevel_selection_sets.rs`.

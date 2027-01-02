@@ -1,5 +1,5 @@
 //! Polygon Bevel on meshes with selection sets and vertex maps, with the
-//! measured numbers (EXS-30 to EXS-34): a flat 3x3 grid, points 0 to 15 row
+//! measured numbers (EXS-30 to EXS-36): a flat 3x3 grid, points 0 to 15 row
 //! by row, squares 0 to 8, inset 0.1, shift 0.5.
 use glam::DVec3;
 use operandi_core::*;
@@ -134,6 +134,43 @@ fn the_edge_between_two_bevelled_polygons() {
     }
     let together = bevel(&m, &[4, 5], true);
     assert!(together.attributes.edge_sets["Set"].is_empty());
+}
+
+/// Bevelled polygons, the edge in the set, and the base point whose upright
+/// edge joins it.
+type UprightCase = (&'static [u32], (u32, u32), Option<u32>);
+
+/// EXS-35, EXS-36: which old edge an upright edge takes its sets from.
+#[test]
+fn an_upright_edge_joins_the_sets_of_the_first_edge_outside() {
+    let cases: [UprightCase; 6] = [
+        // Two outside edges at point 5. Square 0 is 0, 1, 5, 4, so from its
+        // closing edge 4-0 on, 1-5 comes before 5-4.
+        (&[4], (1, 5), Some(5)),
+        (&[4], (4, 5), None),
+        // The outline is never the source.
+        (&[4], (5, 6), None),
+        // One outside edge at point 5, and one at point 9.
+        (&[3, 4], (1, 5), Some(5)),
+        (&[3, 4], (9, 13), Some(9)),
+        // The shared edge isn't either.
+        (&[3, 4], (5, 9), None),
+    ];
+    for (faces, edge, joins) in cases {
+        let mut m = grid();
+        m.attributes.edge_sets.insert("Set".into(), set(&[edge]));
+        let out = bevel(&m, faces, true);
+        let uprights: Vec<_> = out.attributes.edge_sets["Set"]
+            .iter()
+            .filter(|&&(a, b)| (a < 16) != (b < 16))
+            .copied()
+            .collect();
+        let want: Vec<_> = joins.map(|v| (v, raised(&out, v)[0])).into_iter().collect();
+        assert_eq!(uprights, want, "{faces:?} {edge:?}");
+        let apart = bevel(&m, faces, false);
+        let sets = &apart.attributes.edge_sets["Set"];
+        assert!(sets.iter().all(|&(a, b)| (a < 16) == (b < 16)));
+    }
 }
 
 /// Smart Inset is built on Bevel, but was not measured: as before, what it

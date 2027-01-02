@@ -504,7 +504,10 @@ fn bevel_polygons(
     renumber_uv_records(source, &mut out, &uv_donors)?;
     carry_creases(source, &mut out, &origins, p.auto_weld, weld_edge_donors)?;
     if placer.is_none() && !p.sets_stay {
-        crate::polygons::bevel_sets::join(source, &origins, &owners, &mut out);
+        // Square Corner splits old edges into pieces with one source point
+        // too; those aren't upright edges.
+        let uprights = (grouped && !p.square).then_some(is_selected.as_slice());
+        crate::polygons::bevel_sets::join(source, &origins, &owners, uprights, &mut out);
     }
     if !collapsed_caps.is_empty() {
         out.remove_faces(&collapsed_caps)?;
