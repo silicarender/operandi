@@ -600,11 +600,9 @@ fn player_bar(ui: &mut Ui, film: &Film, did: &mut Option<Play>) -> (Rect, Option
         let tip = "Holds the film still. So does a click or a key";
         ("Pause", tip, Did::Pause)
     };
-    let fill = ui.visuals().selection.bg_fill;
-    let ink = ui.visuals().selection.stroke.color;
-    let words = egui::RichText::new(name).size(TEXT_SIZE).color(ink);
+    let words = egui::RichText::new(name).size(TEXT_SIZE);
     let size = vec2(row.width() - SPEED - STOP - 2. * BAR_PAD, BAR_BUTTON);
-    let main = ui.add(Button::new(words).fill(fill).min_size(size));
+    let main = ui.add(Button::new(words).min_size(size));
     record(name, main.rect);
     if main.on_hover_text(tip).clicked() {
         *did = Some(Play::Film(play));

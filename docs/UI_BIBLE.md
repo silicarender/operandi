@@ -1361,8 +1361,8 @@ Added 2026-11-14, the maintainer's OK.
   result stays up until there was time to read the step. Unlike in Show Me the
   drawn pointer shows all the time: it goes from one step's place to the next and
   clicks there, also in the menu of a mode bar button. Its buttons are in a bar
-  fixed at the bottom of the page: a large **Pause** or **Play** in the accent
-  colour (exception to UIC-01), the speed as a menu (**0.5x**, **1x**, **2x**), and
+  fixed at the bottom of the page: a large **Pause** or **Play** in the normal
+  button colour (UIC-01), the speed as a menu (**0.5x**, **1x**, **2x**), and
   **Stop** at the edge. Pause holds
   everything still, the drawn pointer and the camera too. A click outside those
   buttons, or any key but Esc, pauses it as well and changes nothing in the scene;
