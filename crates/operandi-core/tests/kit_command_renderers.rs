@@ -43,6 +43,12 @@ fn refused(kit: &str, renderer: &str) -> String {
 }
 
 #[test]
+fn kit_pixel_filter_is_an_opt_in_for_both_sampling_rows() {
+    assert!(!renderer("plain", "").uses("pixel_filter"));
+    assert!(renderer("filter", "uses = [\"pixel_filter\"]\n").uses("pixel_filter"));
+}
+
+#[test]
 fn a_command_stands_in_for_the_helper() {
     let r = renderer(
         "manifest",
@@ -106,7 +112,7 @@ fn a_manifest_that_cant_render_says_why() {
     );
     says(
         refused(KIT, &format!("{RENDERER}uses = [\"weather\"]\n")),
-        "uses can't hold \"weather\"; it takes shadow_color, transparent_background",
+        "uses can't hold \"weather\"; it takes pixel_filter, shadow_color, transparent_background",
     );
     let setting =
         "[[renderer.setting]]\nkey = \"a\"\nlabel = \"A\"\ntype = \"bool\"\ndefault = true\n";

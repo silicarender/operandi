@@ -62,7 +62,7 @@ A table's plain fields come before its sub-tables (a TOML rule):
 | `discover` | `false` | The helper lists its renderers itself (see [Listing renderers](#listing-renderers)). Each one it lists becomes its own Renderer entry; this entry's `name`, `label` and `outputs` stand in when the list can't be read. |
 | `live` | `false` | The helper runs [live sessions](#live-sessions): the Preview window draws with this renderer instead of Cycles, and the 3D view's Display menu lists it beside Storm. Every renderer a `discover` helper lists shares it. |
 | `ignores` | `[]` | Rows of the Render item your renderer doesn't use, which then grey out with "Not used by MoonRay". Only `"samples"` (**Maximum Quality**) for now, for a renderer with a sample setting of its own. The Render window then counts no samples either. |
-| `uses` | `[]` | Rows your renderer uses that are there only for renderers that say so. `"transparent_background"`: the Render item's **Transparent Background** stays live (the snapshot's [`transparent_film`](ors.md#render)). `"shadow_color"`: lights show their **Shadow Color** (a light's `shadow_colour` in the snapshot), which is left out otherwise. An Operandi that doesn't know `uses`, or a name in it, refuses a manifest with it; a `discover` helper can list it instead, which older ones pass over. |
+| `uses` | `[]` | Rows your renderer uses that are there only for renderers that say so. `"pixel_filter"` enables **Antialiasing Filter** and **Filter Width** under **Sampling**. Read [`pixel_filter_type` and `filter_width`](ors.md#render) from the snapshot's `render` object. `"transparent_background"`: the Render item's **Transparent Background** stays live (the snapshot's [`transparent_film`](ors.md#render)). `"shadow_color"`: lights show their **Shadow Color** (a light's `shadow_colour` in the snapshot), which is left out otherwise. An Operandi that doesn't know `uses`, or a name in it, refuses a manifest with it; a `discover` helper can list it instead, which older ones pass over. |
 | `command` | | The kit's command that renders, instead of a helper. See [Render with a command](#render-with-a-command). |
 | `live_command` | | The kit's command that draws the Preview window and 3D views live. Needs `command`. See [Draw live with a command](#draw-live-with-a-command). |
 | `[[renderer.setting]]` | | The renderer's own [settings](#renderer-settings), one table each. A list from a `discover` helper replaces them. |
@@ -631,6 +631,7 @@ def draw(job, scene):
 |---|---|
 | `frame`, `time` | The frame number, and its time in seconds. |
 | `width`, `height`, `samples` | The picture to make. The size must match exactly. |
+| `data["render"]` | The [render settings](ors.md#render), including `pixel_filter_type` and `filter_width`, even with `snapshot = "none"`. |
 | `region` | The part that is wanted, `[x, y, width, height]` in pixels from the top left, or `None`. Still write the full picture. |
 | `outputs` | The output names asked for, `combined` first. |
 | `camera` | The view to render, in [the render snapshot's form](ors.md#camera). It is there even without a camera item. |

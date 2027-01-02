@@ -419,6 +419,34 @@ pub(super) fn renderer_panel() -> (Operandi, Context, operandi_core::kit_render:
 }
 
 #[test]
+fn kit_pixel_filter_width_is_editable_only_when_used() {
+    use operandi_core::kit_render;
+    let _turn = crate::render_kit_tests::TABLE
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let (mut a, ctx, mut renderer) = renderer_panel();
+    renderer.settings.clear();
+    kit_render::set_kit_renderers(vec![renderer.clone()]);
+    a.execute("operandi.render.renderer name:fake.fast");
+    let width = "Filter Width";
+    let initial = a.editor.scene.render.filter_width;
+    let grey = field_rects(&mut a, &ctx);
+    type_and_enter(&mut a, &ctx, width, "2", Modifiers::NONE);
+    assert_eq!(a.editor.scene.render.filter_width, initial);
+    renderer.uses.push("pixel_filter".into());
+    kit_render::set_kit_renderers(vec![renderer]);
+    let live = field_rects(&mut a, &ctx);
+    for label in ["Antialiasing Filter", width] {
+        assert_eq!(live[label], grey[label], "rows stay in place (UIC-92)");
+    }
+    type_and_enter(&mut a, &ctx, width, "2", Modifiers::NONE);
+    assert_eq!(a.editor.scene.render.filter_width, 2.0);
+    a.run(Command::Undo);
+    assert_eq!(a.editor.scene.render.filter_width, initial);
+    kit_render::set_kit_renderers(Vec::new());
+}
+
+#[test]
 fn a_kit_renderer_s_settings_are_rows_under_the_renderer() {
     // Hydra step H2: a renderer's declared settings (settings as data)
     // become rows under the Renderer choice, Title Case labels (UIC-111);

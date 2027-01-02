@@ -468,7 +468,11 @@ fn snapshot(
             "start": t.start.seconds(),
             "end": t.end.seconds(),
         },
-        "render": {"width": size[0], "height": size[1], "samples": scene.render.samples},
+        "render": {
+            "width": size[0], "height": size[1], "samples": scene.render.samples,
+            "pixel_filter_type": crate::render_snapshot::pixel_filter_type(scene.render.pixel_filter),
+            "filter_width": scene.render.filter_width,
+        },
         "camera": camera_id.and_then(|id| camera(scene, id, size)),
         "materials": materials,
         "environment": environment(scene),
@@ -896,6 +900,16 @@ mod tests {
             .expect("answers")
             .expect("ok");
         serde_json::from_str(&text).expect("json")
+    }
+
+    #[test]
+    fn kit_pixel_filter_is_available_without_an_ors_folder() {
+        let mut e = editor_with_cube();
+        e.scene.render.pixel_filter = crate::render_settings::PixelFilter::BlackmanHarris;
+        e.scene.render.filter_width = 2.25;
+        let s = ask(&e, json!({}));
+        assert_eq!(s["render"]["pixel_filter_type"], "BLACKMAN_HARRIS");
+        assert_eq!(s["render"]["filter_width"], 2.25);
     }
 
     #[test]

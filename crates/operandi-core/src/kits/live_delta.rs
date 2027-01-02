@@ -120,6 +120,8 @@ fn same_shape(old: &Snapshot, new: &Snapshot) -> bool {
         && old.images == new.images
         && old.render.renderer_settings == new.render.renderer_settings
         && old.render.transparent_film == new.render.transparent_film
+        && old.render.pixel_filter_type == new.render.pixel_filter_type
+        && old.render.filter_width == new.render.filter_width
 }
 
 /// The same mesh apart from where it is.
@@ -215,6 +217,18 @@ mod tests {
         };
         assert!(u.lights && u.world);
         assert!(u.meshes.is_empty() && u.transforms.is_empty());
+    }
+
+    #[test]
+    fn kit_pixel_filter_edits_send_a_fresh_scene() {
+        let old = scene();
+        let mut new = old.clone();
+        new.render.pixel_filter_type = "BLACKMAN_HARRIS".into();
+        assert_eq!(diff(&old, &new), Edit::Scene);
+        let mut wider = new.clone();
+        wider.render.filter_width = 2.0;
+        assert_eq!(diff(&new, &wider), Edit::Scene);
+        assert_eq!(diff(&wider, &wider), Edit::None);
     }
 
     #[test]

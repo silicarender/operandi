@@ -16,6 +16,7 @@
 //! (`snapshot.rs`); core reaches that builder through [`set_builder`].
 pub use super::render_snapshot_lights::{absolute, frame_rows, light, lights};
 use crate::Result;
+use crate::render_settings::{DEFAULT_FILTER_WIDTH, PixelFilter};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -246,6 +247,23 @@ impl Default for Snapshot {
     }
 }
 
+/// Stable names shared by ORS and the scene query, independent of UI labels.
+pub fn pixel_filter_type(filter: PixelFilter) -> &'static str {
+    match filter {
+        PixelFilter::Box => "BOX",
+        PixelFilter::Gaussian => "GAUSSIAN",
+        PixelFilter::BlackmanHarris => "BLACKMAN_HARRIS",
+    }
+}
+
+fn default_pixel_filter_type() -> String {
+    pixel_filter_type(PixelFilter::default()).into()
+}
+
+fn default_filter_width() -> f64 {
+    DEFAULT_FILTER_WIDTH
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RenderSection {
     /// True only if the receiving renderer takes responsibility for displacement.
@@ -257,6 +275,12 @@ pub struct RenderSection {
     /// x, y, width, height in pixels from the top-left, or null.
     pub region: Option<[u32; 4]>,
     pub samples: u32,
+    /// The Render item's antialiasing filter and width in pixels (RS-S05).
+    /// Earlier ORS v1 snapshots lack both.
+    #[serde(default = "default_pixel_filter_type")]
+    pub pixel_filter_type: String,
+    #[serde(default = "default_filter_width")]
+    pub filter_width: f64,
     pub colour_space: String,
     /// The outputs to write, `combined` first.
     pub outputs: Vec<String>,
@@ -287,6 +311,8 @@ impl Default for RenderSection {
             pixel_aspect: 1.0,
             region: None,
             samples: 1,
+            pixel_filter_type: default_pixel_filter_type(),
+            filter_width: DEFAULT_FILTER_WIDTH,
             colour_space: WORKING_SPACE.into(),
             outputs: vec!["combined".into()],
             transparent_film: false,
@@ -912,6 +938,17 @@ mod tests {
             serde_json::from_value::<Material>(linked).unwrap(),
             material
         );
+    }
+
+    #[test]
+    fn kit_pixel_filter_defaults_for_older_snapshots() {
+        let mut json = serde_json::to_value(RenderSection::default()).unwrap();
+        let fields = json.as_object_mut().unwrap();
+        fields.remove("pixel_filter_type");
+        fields.remove("filter_width");
+        let render: RenderSection = serde_json::from_value(json).unwrap();
+        assert_eq!(render.pixel_filter_type, "GAUSSIAN");
+        assert_eq!(render.filter_width, 1.5);
     }
 
     #[test]

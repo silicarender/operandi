@@ -323,6 +323,37 @@ fn an_imported_usdz_material_keeps_its_maps_in_the_flat_form() {
 }
 
 #[test]
+fn kit_pixel_filter_reaches_final_and_live_snapshots() {
+    use operandi_core::render_settings::PixelFilter;
+
+    let mut e = Editor::default();
+    e.dispatch(Command::NewMesh).unwrap();
+    e.scene.active_mut().unwrap().mesh = Mesh::box_mesh(DVec3::ZERO, DVec3::ONE, 0).unwrap().into();
+    e.scene.render.renderer = "moon.fast".into();
+    let meshes = scene_meshes(&e.scene).unwrap();
+    for (filter, token, width) in [
+        (PixelFilter::Gaussian, "GAUSSIAN", 1.5),
+        (PixelFilter::Box, "BOX", 1.0),
+        (PixelFilter::BlackmanHarris, "BLACKMAN_HARRIS", 2.25),
+    ] {
+        e.scene.render.pixel_filter = filter;
+        e.scene.render.filter_width = width;
+        let settings = final_settings(&e.scene, 16, 16, view(), &[]);
+        let frame = snapshot::snapshot(&e.scene, &meshes, &settings, &[]);
+        let (live, _) = snapshot::live(&e.scene, view(), 16, 16).unwrap();
+        for s in [frame, live] {
+            let json = serde_json::to_value(&s.render).unwrap();
+            assert_eq!(json["pixel_filter_type"], token);
+            assert_eq!(json["filter_width"], width);
+            assert_eq!(
+                serde_json::from_value::<ors::RenderSection>(json).unwrap(),
+                s.render
+            );
+        }
+    }
+}
+
+#[test]
 fn the_snapshot_carries_the_chosen_renderer_s_settings_only() {
     use operandi_core::render_settings::SettingValue;
     let mut e = Editor::default();

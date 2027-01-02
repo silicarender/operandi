@@ -28,7 +28,7 @@ print(scene["render"], len(scene["meshes"]))
 | Key | Holds |
 |---|---|
 | `time` | The current time, frame rate, start and end. |
-| `render` | The render size and samples. |
+| `render` | The render size, samples and [pixel filter settings](ors.md#render) (`pixel_filter_type` and `filter_width`). |
 | `camera` | The render camera. |
 | `materials` | Each material tag's main values and image files; `light_links` (`mode`, `items`) when its Shader links lights, as in [ORS](ors.md). |
 | `environment` | The visible environment, or `null`. [More](#read-the-environment-from-a-scene-snapshot). |

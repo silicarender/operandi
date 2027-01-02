@@ -109,6 +109,8 @@ pub struct KitRenderer {
 
 /// The Render item's rows a renderer may say it doesn't use (`ignores`).
 pub const IGNORABLE_ROWS: &[&str] = &["samples"];
+/// Antialiasing Filter and Filter Width share one entry in `uses`.
+pub const PIXEL_FILTER: &str = "pixel_filter";
 /// Transparent Background, as a renderer names it in `uses`.
 pub const TRANSPARENT_BACKGROUND: &str = "transparent_background";
 /// A light's Shadow Color, as a renderer names it in `uses`.
@@ -116,7 +118,7 @@ pub const SHADOW_COLOR: &str = "shadow_color";
 /// Rows a renderer may say it uses (`uses`): Cycles' own ones on the Render
 /// item, and light rows not every renderer has. The snapshot carries each
 /// one's value whether or not it does.
-pub const USABLE_ROWS: &[&str] = &[SHADOW_COLOR, TRANSPARENT_BACKGROUND];
+pub const USABLE_ROWS: &[&str] = &[PIXEL_FILTER, SHADOW_COLOR, TRANSPARENT_BACKGROUND];
 
 impl KitRenderer {
     /// Whether this frame is one somebody watches ([`PREVIEWS_ENV`]).

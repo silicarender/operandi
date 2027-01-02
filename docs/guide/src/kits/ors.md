@@ -90,6 +90,8 @@ Big arrays live in `scene.bin`. The JSON gives each as
 | `pixel_aspect` | Pixel width over height (1). |
 | `region` | `[x, y, width, height]` in pixels from the top-left, or `null`. Write the full picture; only the region's pixels are used. |
 | `samples` | Samples per pixel the user asked for. |
+| `pixel_filter_type` | **Antialiasing Filter**, one of `BOX`, `GAUSSIAN` or `BLACKMAN_HARRIS`. Read older snapshots without this key as `GAUSSIAN`. |
+| `filter_width` | **Filter Width** in pixels (0.01 to 10). Older snapshots omit it. Use 1.5 px in that case. The snapshot carries both filter settings even if the renderer leaves `"pixel_filter"` out of [`uses`](renderers.md). |
 | `colour_space` | The working space (`lin_rec709`). Write pictures in it. |
 | `outputs` | The pictures to write, `combined` first ([Outputs](#outputs)). |
 | `transparent_film` | The background leaves alpha 0 (it still lights the scene). The user can set it while your renderer is picked once the renderer lists `"transparent_background"` in [`uses`](renderers.md). |
@@ -385,6 +387,7 @@ one line):
   "render": {
     "width": 640, "height": 480, "pixel_aspect": 1.0, "region": null,
     "samples": 16, "colour_space": "lin_rec709",
+    "pixel_filter_type": "GAUSSIAN", "filter_width": 1.5,
     "outputs": ["combined", "depth"],
     "transparent_film": false, "time_limit_seconds": 0.0,
     "motion_blur": null,

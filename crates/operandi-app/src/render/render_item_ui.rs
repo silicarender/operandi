@@ -414,6 +414,9 @@ fn settings_tab(
                 s.adaptive_threshold = (percent / 100.).clamp(0., 1.);
             }
             note(r);
+        });
+        let unused = cycles_row_unused(s, operandi_core::kit_render::PIXEL_FILTER);
+        ui.gated_ui(unused, |ui| {
             filter_rows(ui, s, defaults, note);
         });
     });

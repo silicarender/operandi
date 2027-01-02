@@ -364,6 +364,8 @@ fn render_section(scene: &Scene, settings: &Settings, outputs: &[String]) -> ors
         pixel_aspect: 1.0,
         region: settings.region.map(|g| [g.x, g.y, g.width, g.height]),
         samples: settings.samples,
+        pixel_filter_type: ors::pixel_filter_type(r.pixel_filter).into(),
+        filter_width: r.filter_width,
         colour_space: ors::WORKING_SPACE.into(),
         outputs: names,
         transparent_film: settings.transparent,
