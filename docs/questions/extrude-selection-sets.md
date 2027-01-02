@@ -3,9 +3,8 @@
 The measured rules are EXS-01 to EXS-25, in the spec "Extrude, Spike and
 Polygon Bevel: sets and maps" (2027-01-02).
 
-**Limit:** they were measured on flat squares only. Shapes with bevels, and
-subdivision surfaces, are being measured now; correct this file and the code
-if that changes a rule.
+Measured on flat grids, bevelled corners and rims, many-sided polygons and a
+dome, with both kinds of subdivision; every rule held on all of them.
 
 - **EXS-Q1 (answered 2027-01-02, EXS-25).** Spike's tip gets no value in a
   morph map, not even when every corner has one.
@@ -23,5 +22,7 @@ if that changes a rule.
 - **EXS-Q7 (open).** Spike's tip in a weight map where no corner of that
   polygon has a value: we leave it without one.
 
-Ours on purpose: after a Thick extrude the reference puts one extra old point
-in a point set (EXS-10). We don't; old points keep the sets they had.
+Ours on purpose: when the original polygons stay behind as the bottom (Thick,
+or Auto on a lone polygon or a whole open sheet), the reference puts points of
+one copy in extra point sets (EXS-10). We don't; old points keep the sets
+they had.
